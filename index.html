@@ -227,9 +227,6 @@ footer{padding:36px 0;color:var(--grey);font-size:.95rem;border-top:1px solid va
       <p><strong>Hours:</strong> 8 am to 4 pm<br><strong>Fastest:</strong> <a href="sms:+13608360341">text photos to (360) 836-0341</a></p>
     </div>
     <form id="quoteform" novalidate>
-      <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY">
-      <input type="hidden" name="subject" value="New quote request: Countertop Renew">
-      <input type="hidden" name="from_name" value="Countertop Renew website">
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
       <label for="f-name">Name</label>
       <input id="f-name" name="name" type="text" autocomplete="name" required>
@@ -294,12 +291,11 @@ f.addEventListener("submit", async e => {
   e.preventDefault();
   const d = new FormData(f);
   if (!d.get("name").trim() || !d.get("phone").trim()) { st.textContent = "Please add your name and phone number."; return; }
-  if (d.get("access_key") === "YOUR_ACCESS_KEY") { st.textContent = "The form isn’t connected yet. Please text or call (360) 836-0341."; return; }
   st.textContent = "Sending…";
   try {
-    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", body: d });
-    const j = await r.json();
-    if (!j.success) throw new Error();
+    const r = await fetch("/api/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(d)) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error();
     f.reset(); st.textContent = "Thanks. We’ll reply during business hours, 8 am to 4 pm.";
   } catch (err) { st.textContent = "Something went wrong. Please text or call (360) 836-0341."; }
 });
