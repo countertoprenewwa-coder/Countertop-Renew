@@ -3,6 +3,8 @@
 // customer intake. The intake URL is a Cloudflare secret named INTAKE_URL, so
 // it never appears in the page or in this repo.
 
+import { handleThumbtack } from "./thumbtack.js";
+
 const MAX_BODY = 16 * 1024;
 
 function json(status, body) {
@@ -67,6 +69,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/quote") return handleQuote(request, env);
+    if (url.pathname === "/api/thumbtack") return handleThumbtack(request, env);
     return env.ASSETS.fetch(request);
   },
 };
